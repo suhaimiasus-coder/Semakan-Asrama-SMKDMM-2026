@@ -1,0 +1,354 @@
+﻿<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semakan Kelayakan Masuk Asrama SMK Dato' Mahmud Mat 2026</title>
+
+<style>
+/* Reset */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* Sliding Diagonals Background */
+.bg {
+  position: fixed;
+  top:0;
+  left:-50%;
+  width:200%;
+  height:100%;
+  background: linear-gradient(60deg, #ff8a00, #e52e71);
+  opacity: 0.5;
+  transform: skewY(-10deg);
+  animation: slide 6s linear infinite;
+  z-index:-3;
+}
+.bg2 {
+  background: linear-gradient(60deg, #00c9ff, #92fe9d);
+  opacity:0.5;
+  animation-delay: -3s;
+  z-index:-2;
+}
+.bg3 {
+  background: linear-gradient(60deg, #ffecd2, #fcb69f);
+  opacity:0.3;
+  animation-delay: -1.5s;
+  z-index:-1;
+}
+@keyframes slide {
+  0% { transform: translateX(0) skewY(-10deg); }
+  100% { transform: translateX(-25%) skewY(-10deg); }
+}
+
+/* Body */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 15px;
+  text-align: center;
+  margin: 0;
+  color: #0d47a1;
+  height: 100vh;
+  overflow: auto;
+  background: transparent;
+}
+
+/* Card */
+.card {
+  background: rgba(255,255,255,0.95);
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  display: inline-block;
+  max-width: 480px;
+  width: 100%;
+  border-top: 6px solid #0d47a1;
+  box-sizing: border-box;
+  z-index: 1;
+  position: relative;
+}
+
+/* Logo & Text */
+.logo { max-width:100px; margin-bottom:10px; }
+h2 { color:#0d47a1; margin-bottom:10px; font-size:1.1rem; line-height:1.3; }
+
+input, button {
+  padding:10px;
+  font-size:15px;
+  border-radius:8px;
+  margin-top:10px;
+  box-sizing:border-box;
+}
+input { border:1px solid #90caf9; width:100%; outline:none; transition:0.3s; }
+input:focus { border-color:#1565c0; box-shadow:0 0 5px #64b5f6; }
+button { background:#0d47a1; color:white; border:none; cursor:pointer; transition:0.3s; width:100%; }
+button:hover { background:#1565c0; }
+
+.hidden { display:none; }
+
+.result {
+  margin-top:15px;
+  word-wrap: break-word;
+  font-size:15px;
+  text-align:left;
+}
+.offer {
+  background:#e3f2fd;
+  border:1px solid #bbdefb;
+  padding:15px;
+  margin-top:15px;
+  border-radius:10px;
+  text-align:left;
+  color:#0d47a1;
+  font-size:14px;
+}
+
+/* Spinner */
+.spinner-once {
+  width:50px; height:50px; margin:15px auto;
+  border:5px solid #0d47a1;
+  border-top:5px solid transparent;
+  border-radius:50%;
+  animation: spinOnce 1s linear forwards;
+}
+@keyframes spinOnce {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom:20px; right:20px;
+  background:#1e3a8a; color:#fff; padding:12px 20px;
+  border-radius:8px; opacity:0;
+  transform:translateY(20px);
+  transition: all 0.5s ease;
+  pointer-events:none;
+  z-index:1000;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+.toast.success { background:#10b981; }
+.toast.error { background:#ef4444; }
+.toast.info { background:#3b82f6; }
+
+/* QR Modal */
+#qrModal {
+  position: fixed; top:0; left:0; 
+  width:100%; height:100%;
+  background: rgba(0,0,0,0.6); 
+  display:none; 
+  justify-content:center;
+  align-items:center; 
+  z-index:2000;
+}
+#qrBox {
+  background:white; 
+  padding:20px; 
+  border-radius:12px; 
+  text-align:center; 
+  max-width:300px;
+}
+
+/* QR Button Custom */
+#qrBtn {
+    background:#25D366;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    padding:15px 20px;
+    border:none;
+    border-radius:12px;
+    margin-top:10px;
+    cursor:pointer;
+    transition:0.3s;
+    width:100%;
+}
+#qrBtn:hover {
+    background:#1ebe57;
+    transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<!-- Background Layers -->
+<div class="bg"></div>
+<div class="bg bg2"></div>
+<div class="bg bg3"></div>
+
+<!-- Main Card -->
+<div class="card">
+  <img src="https://upload.wikimedia.org/wikipedia/ms/3/39/Sekolah_Menengah_Kebangsaan_Dato%27_Mahmud_Mat.jpg" class="logo">
+  <h2>Semakan Kelayakan Masuk Asrama<br>SMK Dato' Mahmud Mat 2026</h2>
+  <p id="statusLoad">Memuatkan data pelajar...</p>
+
+  <div id="formSection" class="hidden">
+    <p>Masukkan nombor IC anda:</p>
+    <input type="text" id="icInput" placeholder="Contoh: 900101014321">
+    <button id="checkBtn">Semak</button>
+
+    <div id="checkSpinner" class="hidden">
+      <div class="spinner-once"></div>
+      <div style="font-style:italic; color:#1565c0; font-size:14px;">Menyemak nombor IC...</div>
+    </div>
+
+    <div id="result" class="result hidden"></div>
+    <div id="offer" class="offer hidden"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- QR Code Modal -->
+<div id="qrModal">
+  <div id="qrBox">
+    <h3 style="color:#0d47a1;">QR Code Group Asrama 2026</h3>
+    <img id="qrImage" src="" alt="QR Code" style="width:200px; margin:15px 0;">
+    <button onclick="closeQR()" style="background:#ef4444; color:white; padding:10px 20px; border:none; border-radius:8px;">Tutup</button>
+  </div>
+</div>
+
+<script>
+const sheetUrl = 'https://script.google.com/macros/s/AKfycbwsB9jequiavqQbvI8jfYGqx-2rOSSvh4HX6G__yKTvjBe5tGRiFkizN4K4Kp9X_CfJ/exec';
+const pdfUrl = 'https://drive.google.com/uc?export=download&id=1dg6a1XaG9a_88hipLilNXHLlz7hSn96w';
+
+// QR code URL (WhatsApp Group sebenar)
+const qrLink = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://chat.whatsapp.com/LGnmJw6ZNpdLUkMfxVFqwh";
+
+let data = [];
+let dataReady = false;
+
+// Toast
+function showToast(message, type="info", duration=3000){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+  setTimeout(()=>{ toast.className = 'toast'; }, duration);
+}
+
+// Disable right-click
+document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    alert("Right-click telah dinyahaktifkan!");
+});
+
+// Fetch with timeout
+async function fetchWithTimeout(resource, options = {}) {
+  const { timeout = 10000 } = options;
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+  const response = await fetch(resource, { ...options, signal: controller.signal });
+  clearTimeout(id);
+  return response;
+}
+
+// LOAD DATA
+async function loadData() {
+  const status = document.getElementById('statusLoad');
+  try {
+    const response = await fetchWithTimeout(sheetUrl + '?t=' + Date.now());
+    const json = await response.json();
+
+    data = json.map(r => ({
+      ic: (r.ic || '').trim(),
+      nama: (r.nama || '').trim(),
+      status: (r.status || '').trim()
+    }));
+
+    dataReady = true;
+    status.innerText = "Data berjaya dimuat.";
+    document.getElementById('formSection').classList.remove('hidden');
+
+  } catch (e) {
+    status.innerHTML = "Gagal memuat data. Sila cuba semula.";
+    showToast("Gagal memuat data!", "error");
+  }
+}
+loadData();
+
+// QR FUNCTIONS
+function showQR() {
+  document.getElementById('qrImage').src = qrLink;
+  document.getElementById('qrModal').style.display = "flex";
+}
+function closeQR() {
+  document.getElementById('qrModal').style.display = "none";
+}
+
+// MAIN CHECK
+document.getElementById('checkBtn').addEventListener('click', () => {
+  const ic = document.getElementById('icInput').value.trim();
+  const spinner = document.getElementById('checkSpinner');
+  const resultDiv = document.getElementById('result');
+  const offerDiv = document.getElementById('offer');
+
+  resultDiv.classList.add('hidden');
+  offerDiv.classList.add('hidden');
+
+  if (!dataReady) return showToast("Sistem masih memuat data", "info");
+
+  if (!/^[0-9]{12}$/.test(ic)) {
+    resultDiv.innerHTML = '<b>Sila masukkan nombor IC yang sah (12 digit).</b>';
+    resultDiv.classList.remove('hidden');
+    showToast("IC tidak sah!", "error");
+    return;
+  }
+
+  spinner.classList.remove('hidden');
+
+  setTimeout(() => {
+    spinner.classList.add('hidden');
+
+    let student = data.find(r => r.ic === ic);
+
+    if (!student) {
+      resultDiv.innerHTML = `
+        <b>No. IC: ${ic}</b><br>
+        Rekod tidak dijumpai.<br>
+        Status: <span style="color:red; font-weight:bold;">TIDAK LAYAK</span>
+      `;
+      resultDiv.classList.remove('hidden');
+      showToast("Tiada rekod – TIDAK LAYAK", "error");
+      return;
+    }
+
+    const statusText = student.status || "TIADA MAKLUMAT";
+    const statusUpper = statusText.toUpperCase();
+    let statusColor = "#0d47a1";
+    if (statusUpper === "LAYAK" || statusUpper === "LAYAK BERSYARAT") statusColor = "green";
+    else if (statusUpper === "TIDAK LAYAK") statusColor = "red";
+
+    resultDiv.innerHTML = `
+      <b>${student.nama}</b> (${student.ic})<br>
+      Status: <span style="color:${statusColor}; font-weight:bold;">${statusText}</span>
+    `;
+    resultDiv.classList.remove('hidden');
+
+    if (statusUpper === "LAYAK" || statusUpper === "LAYAK BERSYARAT") {
+      offerDiv.innerHTML = `
+        <h3 style="text-align:center; color:#0d47a1;">Surat Tawaran Kemasukan Asrama</h3>
+        <p>Dengan hormatnya dimaklumkan bahawa <b>${student.nama}</b> (${student.ic}) telah <b>${statusText}</b> untuk kemasukan ke Asrama SMK Dato' Mahmud Mat bagi sesi 2026.</p>
+        <p><b>Sila hadir ke sekolah pada tarikh pendaftaran yang ditetapkan.</b></p>
+        <ul>
+          <li>Sila bawa surat tawaran semasa hari pendaftaran.</li>
+          <li>Sila masuk ke group Asrama 2026 melalui QR code yang disediakan.</li>
+        </ul>
+        <p style="text-align:right;">Yang Benar,<br><b>Pengetua,<br>SMK Dato' Mahmud Mat</b></p>
+        <button onclick="window.open('${pdfUrl}','_blank')">Muat Turun Maklumat Kemasukan (PDF)</button>
+        <button id="qrBtn" onclick="showQR()">📱 Klik untuk QR Code WhatsApp Group 2026</button>
+        <button onclick="window.print()">Cetak Surat Tawaran</button>
+      `;
+      offerDiv.classList.remove('hidden');
+      showToast("Tahniah! Anda layak!", "success");
+    } else {
+      showToast(`Status: ${statusText}`, "info");
+    }
+
+  }, 1000);
+});
+
+document.getElementById('icInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('checkBtn').click();
+});
+</script>
+
+</body>
+</html>
